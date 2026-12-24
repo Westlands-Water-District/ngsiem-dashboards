@@ -1,0 +1,1638 @@
+name: ARTEX - Agentic AI Attack Detection
+description: Detects scanning, sign-ins, responses and endpoint activity linked to the ARTEX agentic attack framework, across first-party and third-party data. Needs the lookup file artex_iocs.csv.
+$schema: https://schemas.humio.com/dashboard/v0.17.0
+timeSelector: {}
+sharedTimeInterval:
+  enabled: true
+  isLive: false
+  start: 1d
+parameters:
+  Action:
+    type: list
+    label: Action
+    values:
+      '*': Both (everything)
+      Blocked: Blocked
+      Allowed: Allowed
+      Unknown: Outcome not recorded
+    defaultValue: '*'
+    order: 0
+    width: 3
+  Attacker_IP:
+    type: text
+    label: Attacker IP
+    defaultValue: '*'
+    order: 1
+    width: 3
+  CS_Confidence:
+    type: list
+    label: CrowdStrike confidence (lowest)
+    values:
+      high: High only
+      medium: Medium and up
+      low: Low and up
+      unverified: Everything
+    defaultValue: low
+    order: 2
+    width: 3
+sections:
+  2208bfc7-135a-5690-ac18-69495f66a2d1:
+    title: Overview
+    description: Traffic from addresses on the ARTEX list, across every log source
+    order: 0
+    collapsed: false
+    widgetIds:
+    - 3f2fd5ea-ab22-57a4-b4cd-036f8adc85dd
+    - f8372d0d-8586-55c2-9a60-ec0d5fa4a109
+    - 677902db-599d-5f80-bd24-67494ff5fd81
+    - fb557fae-e85c-57ee-964c-ced64ec0921f
+    - e88ce3b4-0b01-5bf5-8562-d09de06ae1fd
+    - 5a706430-514a-5043-a093-56af29121b69
+    - d846898e-2da6-5d54-8982-c0e1e94df670
+    - ff70bbdc-1390-5563-80b4-fc774195284a
+    - 4715b540-d17f-5a27-86ec-93e7120b0834
+    - 15582ecc-c416-5a21-a0d7-f43fd3cce217
+  5be9e18e-7a52-544b-82e1-ee9dbdac763f:
+    title: Source and destination
+    description: Who is scanning, and what they are reaching for
+    order: 1
+    collapsed: false
+    widgetIds:
+    - 95642f3a-4e0d-595b-a3d1-cd90b3a7ccfc
+    - 2fcbd562-9b61-5ccb-8234-28589b604314
+    - 5620d578-6670-5b8d-a8db-9f156f616b15
+    - ff2063cf-620d-551f-9ea4-5b983a7143b1
+  536675f4-f0a4-53d3-ab79-e0269f6651be:
+    title: 'Responses to ARTEX: possible compromise'
+    description: What your side sent back, or reached out to. Investigate from the top down
+    order: 2
+    collapsed: false
+    widgetIds:
+    - 48d4006c-ff02-5b1f-bd46-4c7a25a17083
+    - 81d91274-932b-53ad-91ac-a6260bf0afe9
+  455125f2-8530-5d29-8ef8-3521cbb474d6:
+    title: Identities
+    description: Accounts named in requests from ARTEX addresses
+    order: 3
+    collapsed: false
+    widgetIds:
+    - 36570565-affa-55b1-96d9-fb67f6bcf3e5
+    - b7332eac-12a4-508c-a550-d97bac412561
+    - 69268fa5-4e97-5b54-8f93-baaa18f5c8ea
+  f6d97f41-9cb1-5599-9ea2-d9350c07f563:
+    title: CrowdStrike intelligence
+    description: Every public source address checked with ioc:lookup(), whether or not it is on the ARTEX list
+    order: 4
+    collapsed: false
+    widgetIds:
+    - cad77427-eb29-5a41-8a0d-5dbd4ce61675
+    - a0de2992-c4e5-5f46-b79b-2a8722504f22
+    - 6d53c710-a864-53bc-aceb-437b8d9f5a05
+  206f8d99-b7d1-5825-ba5a-6715538627b3:
+    title: ARTEX behavior from any address
+    description: Catches ARTEX from addresses that are not on any list yet
+    order: 5
+    collapsed: false
+    widgetIds:
+    - 6c49c26f-60da-5391-8d3f-7db4284b1412
+    - 93830a2e-7cec-5a2b-9ef8-34743db50fd9
+    - b0a17c3c-fcdd-5d98-9164-d8d0297e05f5
+  964b94e4-b698-52a0-9950-88c46394736a:
+    title: ARTEX on your endpoints
+    description: Falcon sensor data. Any level 1 row needs a look
+    order: 6
+    collapsed: false
+    widgetIds:
+    - 1dcdf653-2449-56fe-9ab3-d52ae26cc0ef
+    - b2ef2025-f6d8-5b1f-8c95-c9239bf327ed
+    - 654717f8-bbc2-5f00-8a53-c906b84a7c90
+    - 0b51591b-9ce2-50cb-bb67-bb77e3ca2371
+  ffe9e5a9-e77c-5614-bccf-029ce399d047:
+    title: Verbose logs
+    description: Every event that touched a listed address or domain, in either direction
+    order: 7
+    collapsed: false
+    widgetIds:
+    - 9bfe178a-2e43-5966-9562-1ee5696d83c9
+  fbe9fa6f-74c5-5901-9e17-a76aa5b94446:
+    title: Coverage and list health
+    description: Is the list fresh, and can this dashboard read your logs?
+    order: 8
+    collapsed: true
+    widgetIds:
+    - 36acae28-6c7f-5570-bf9c-36f0695decf0
+    - a00cacc8-022e-520d-8e0a-609f05519fe9
+    - 34cb1906-bcdc-570b-8471-d4f80cb1979a
+widgets:
+  3f2fd5ea-ab22-57a4-b4cd-036f8adc85dd:
+    type: note
+    title: ''
+    text: |-
+      **Set the Action filter at the top to Both, Blocked or Allowed.** It applies to every widget that shows traffic. *Attacker IP* narrows the page to one address; wildcards such as `203.0.113.*` work.
+
+      **Red means allowed.** Start with *Allowed*, then *Outbound to ARTEX*, then *Responses to ARTEX*. A listed address is a lead, not proof: the lists include VPN exits, proxies and rented servers that change hands.
+
+      **Requires the lookup file `artex_iocs.csv`.** If widgets say the file cannot be found, upload it first.
+    x: 0
+    y: 0
+    width: 12
+    height: 3
+  f8372d0d-8586-55c2-9a60-ec0d5fa4a109:
+    type: query
+    title: Inbound events
+    description: Uses the Action filter. Events whose source is on the ARTEX list.
+    x: 0
+    y: 3
+    width: 2
+    height: 2
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | count()
+    visualization: single-value
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  677902db-599d-5f80-bd24-67494ff5fd81:
+    type: query
+    title: ARTEX addresses seen
+    description: Uses the Action filter. Distinct listed addresses that reached a log source.
+    x: 2
+    y: 3
+    width: 2
+    height: 2
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | count(artex_ioa, distinct=true)
+    visualization: single-value
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  fb557fae-e85c-57ee-964c-ced64ec0921f:
+    type: query
+    title: Allowed
+    description: Inbound events that were not stopped. Ignores the Action filter.
+    x: 4
+    y: 3
+    width: 2
+    height: 2
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition="Allowed"
+      | count()
+    visualization: single-value
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  e88ce3b4-0b01-5bf5-8562-d09de06ae1fd:
+    type: query
+    title: Blocked
+    description: Inbound events that were stopped. Ignores the Action filter.
+    x: 6
+    y: 3
+    width: 2
+    height: 2
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition="Blocked"
+      | count()
+    visualization: single-value
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  5a706430-514a-5043-a093-56af29121b69:
+    type: query
+    title: Outbound to ARTEX
+    description: Uses the Action filter. Connections and DNS lookups from your side to a listed address or domain. Investigate anything above 0.
+    x: 8
+    y: 3
+    width: 2
+    height: 2
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          destination.ip=* | match(file="artex_iocs.csv", field=destination.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=destination.ip | direction:="Outbound";
+          alt_dst:=coalesce([server.ip, Vendor..DST, destination.address, dst_ip, dstip]) | match(file="artex_iocs.csv", field=alt_dst, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_dst | direction:="Outbound";
+          ConnectionDirection=0 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Outbound";
+          alt_domain:=coalesce([dns.question.name, DomainName, url.domain, destination.domain]) | match(file="artex_iocs.csv", field=alt_domain, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_domain | direction:="Outbound";
+          url.original=* | match(file="artex_iocs.csv", field=url.original, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=url.original | direction:="Outbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | count()
+    visualization: single-value
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  d846898e-2da6-5d54-8982-c0e1e94df670:
+    type: query
+    title: Identities targeted
+    description: Uses the Action filter. Distinct accounts named in events from listed addresses.
+    x: 10
+    y: 3
+    width: 2
+    height: 2
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | #event_simpleName!=/^Network/
+      | identity:=coalesce([user.email, user.name, user.target.email, user.target.name, Vendor.properties.userPrincipalName, UserPrincipal, TargetUserName, UserName])
+      | identity=* identity!="-"
+      | count(identity, distinct=true)
+    visualization: single-value
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  ff70bbdc-1390-5563-80b4-fc774195284a:
+    type: query
+    title: Where ARTEX requests come from
+    description: Uses the Action filter. Heat map of inbound requests from listed addresses. Stronger color means more events.
+    x: 0
+    y: 5
+    width: 8
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | worldMap(ip=artex_ioa, magnitude=count())
+    visualization: world-map
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      magnitudeMode: opacity
+      opacityMode: opacity
+      projection: mercator
+      autoRotate: false
+      norm: true
+      minOpacity: 25
+      maxOpacity: 85
+      zLevel: 0
+    interactions: []
+  4715b540-d17f-5a27-86ec-93e7120b0834:
+    type: query
+    title: Blocked or allowed
+    description: Uses the Action filter. Unknown means the log source did not record an outcome.
+    x: 8
+    y: 5
+    width: 4
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | groupBy([disposition], function=count())
+    visualization: pie-chart
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      innerRadius: 50
+      legendPosition: right
+      series: &id001
+        Allowed:
+          color: '#d62828'
+        Blocked:
+          color: '#2a9d5c'
+        Unknown:
+          color: '#8a8f98'
+    interactions: []
+  15582ecc-c416-5a21-a0d7-f43fd3cce217:
+    type: query
+    title: Inbound requests over time
+    description: 'Uses the Action filter. '
+    x: 0
+    y: 11
+    width: 12
+    height: 4
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | timeChart(series=disposition, function=count())
+    visualization: time-chart
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      series: *id001
+      stacking: normal
+      plotType: area
+      interpolation: step-after
+      connect-points: false
+      imputation: none
+      yAxisScale: linear
+      showDataPoints: false
+      legendPosition: bottom
+    interactions: []
+  95642f3a-4e0d-595b-a3d1-cd90b3a7ccfc:
+    type: query
+    title: 'Source: ARTEX addresses'
+    description: Uses the Action filter. One row per listed address. Reported actor comes from the published indicator, where one was named.
+    x: 0
+    y: 0
+    width: 12
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | ipLocation(artex_ioa) | asn(artex_ioa)
+      | country:=coalesce([artex_ioa.country, "-"]) | network:=coalesce([artex_ioa.org, "-"]) | actor:=coalesce([ioc_actor, "-"])
+      | groupBy([artex_ioa, country, network, ioc_source, actor, ioc_context], function=[count(as=Events), {disposition="Allowed" | count(as=Allowed)}, {disposition="Blocked" | count(as=Blocked)}, count(asset, distinct=true, as=Targets), collect([asset, log_source], limit=10), min(@timestamp, as=first_ts), max(@timestamp, as=last_ts)], limit=max)
+      | "First seen (UTC)":=formatTime("%F %T", field=first_ts) | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([first_ts, last_ts])
+      | sort(Events, limit=1000)
+      | rename([[artex_ioa, "Source IP"], [country, "Country"], [network, "Network"], [ioc_source, "Listed by"], [actor, "Reported actor"], [ioc_context, "Context"], [asset, "Destinations"], [log_source, "Log sources"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: &id002 {}
+      row-numbers-enabled: false
+    interactions: []
+  2fcbd562-9b61-5ccb-8234-28589b604314:
+    type: query
+    title: 'Destination: assets being scanned'
+    description: Uses the Action filter. Host name, site, application or address the request was aimed at. If a log source records no target, its name is shown instead.
+    x: 0
+    y: 6
+    width: 12
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([asset, port], function=[count(as=Events), {disposition="Allowed" | count(as=Allowed)}, {disposition="Blocked" | count(as=Blocked)}, count(artex_ioa, distinct=true, as="ARTEX sources"), collect([artex_ioa, log_source], limit=10), min(@timestamp, as=first_ts), max(@timestamp, as=last_ts)], limit=max)
+      | "First seen (UTC)":=formatTime("%F %T", field=first_ts) | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([first_ts, last_ts])
+      | sort(Events, limit=1000)
+      | rename([[asset, "Destination"], [port, "Port"], [artex_ioa, "Source IPs"], [log_source, "Log sources"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  5620d578-6670-5b8d-a8db-9f156f616b15:
+    type: query
+    title: Source to destination
+    description: 'Uses the Action filter. '
+    x: 0
+    y: 12
+    width: 8
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | sankey(source=artex_ioa, target=asset, weight=count())
+    visualization: sankey
+    start: 1d
+    end: now
+    isLive: false
+    options: {}
+    interactions: []
+  ff2063cf-620d-551f-9ea4-5b983a7143b1:
+    type: query
+    title: Top countries
+    description: 'Uses the Action filter. '
+    x: 8
+    y: 12
+    width: 4
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | ipLocation(artex_ioa) | country:=coalesce([artex_ioa.country, "Unknown"])
+      | groupBy([country], function=count(), limit=max)
+      | sort(_count, limit=15)
+    visualization: bar-chart
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      legend: false
+      barChartOrientation: horizontal
+      valuesOnBars: true
+    interactions: []
+  48d4006c-ff02-5b1f-bd46-4c7a25a17083:
+    type: query
+    title: Outbound responses to ARTEX addresses
+    description: Uses the Action filter. 1 = outbound connection to, or successful sign-in from, a listed address. 2 = DNS lookup, content returned or connection accepted. 3 = redirect. 4 = outbound attempt that was blocked.
+    x: 0
+    y: 0
+    width: 12
+    height: 7
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+          destination.ip=* | match(file="artex_iocs.csv", field=destination.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=destination.ip | direction:="Outbound";
+          alt_dst:=coalesce([server.ip, Vendor..DST, destination.address, dst_ip, dstip]) | match(file="artex_iocs.csv", field=alt_dst, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_dst | direction:="Outbound";
+          ConnectionDirection=0 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Outbound";
+          alt_domain:=coalesce([dns.question.name, DomainName, url.domain, destination.domain]) | match(file="artex_iocs.csv", field=alt_domain, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_domain | direction:="Outbound";
+          url.original=* | match(file="artex_iocs.csv", field=url.original, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=url.original | direction:="Outbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      // What came back, or went out?
+      | case {
+          direction="Outbound" disposition="Blocked" | response:="4 - Outbound attempt, blocked";
+          direction="Outbound" #event.dataset=/dns/i | response:="2 - DNS lookup of ARTEX domain";
+          direction="Outbound" #event_simpleName=/Dns/ | response:="2 - DNS lookup of ARTEX domain";
+          direction="Outbound" | response:="1 - Outbound connection to ARTEX";
+          disposition!="Allowed" | response:="drop";
+          event.category[0]="authentication" | response:="1 - Successful sign-in from ARTEX";
+          #event.dataset=/sign-?in|logon|login/i | response:="1 - Successful sign-in from ARTEX";
+          http_status=/^2\d\d$/ | response:="2 - Server returned content (HTTP 2xx)";
+          http_status=/^3\d\d$/ | response:="3 - Server redirected (HTTP 3xx)";
+          source.bytes>0 destination.bytes>0 | response:="2 - Allowed session, bytes both ways";
+          #event_simpleName=/^NetworkReceiveAccept/ | response:="2 - Host accepted the connection";
+          * | response:="drop";
+      }
+      | response!="drop"
+      | internal:=coalesce([ComputerName, Vendor.ClientRequestHost, host.name, user.email, user.name, "-"])
+      | case { direction="Outbound" | from:=coalesce([source.ip, client.ip, Vendor..SRC, fw_src, "-"]); * | from:=coalesce([destination.ip, Vendor..DST, "-"]) }
+      | program:=coalesce([ContextBaseFileName, process.name, "-"])
+      | status:=coalesce([http_status, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([response, internal, from, artex_ioa, status, program, log_source], function=[count(as=Events), sum(destination.bytes, as="Destination bytes"), collect([ioc_context], limit=3), min(@timestamp, as=first_ts), max(@timestamp, as=last_ts)], limit=max)
+      | "First seen (UTC)":=formatTime("%F %T", field=first_ts) | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([first_ts, last_ts])
+      | sort([response, Events], order=[asc, desc], limit=1000)
+      | rename([[response, "Response (1 = most serious)"], [internal, "Our asset or user"], [from, "Our IP"], [artex_ioa, "ARTEX address"], [status, "HTTP status"], [program, "Program"], [log_source, "Log source"], [ioc_context, "Context"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  81d91274-932b-53ad-91ac-a6260bf0afe9:
+    type: query
+    title: Responses over time
+    description: 'Uses the Action filter. '
+    x: 0
+    y: 7
+    width: 12
+    height: 4
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+          destination.ip=* | match(file="artex_iocs.csv", field=destination.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=destination.ip | direction:="Outbound";
+          alt_dst:=coalesce([server.ip, Vendor..DST, destination.address, dst_ip, dstip]) | match(file="artex_iocs.csv", field=alt_dst, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_dst | direction:="Outbound";
+          ConnectionDirection=0 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Outbound";
+          alt_domain:=coalesce([dns.question.name, DomainName, url.domain, destination.domain]) | match(file="artex_iocs.csv", field=alt_domain, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_domain | direction:="Outbound";
+          url.original=* | match(file="artex_iocs.csv", field=url.original, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=url.original | direction:="Outbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      // What came back, or went out?
+      | case {
+          direction="Outbound" disposition="Blocked" | response:="4 - Outbound attempt, blocked";
+          direction="Outbound" #event.dataset=/dns/i | response:="2 - DNS lookup of ARTEX domain";
+          direction="Outbound" #event_simpleName=/Dns/ | response:="2 - DNS lookup of ARTEX domain";
+          direction="Outbound" | response:="1 - Outbound connection to ARTEX";
+          disposition!="Allowed" | response:="drop";
+          event.category[0]="authentication" | response:="1 - Successful sign-in from ARTEX";
+          #event.dataset=/sign-?in|logon|login/i | response:="1 - Successful sign-in from ARTEX";
+          http_status=/^2\d\d$/ | response:="2 - Server returned content (HTTP 2xx)";
+          http_status=/^3\d\d$/ | response:="3 - Server redirected (HTTP 3xx)";
+          source.bytes>0 destination.bytes>0 | response:="2 - Allowed session, bytes both ways";
+          #event_simpleName=/^NetworkReceiveAccept/ | response:="2 - Host accepted the connection";
+          * | response:="drop";
+      }
+      | response!="drop"
+      | timeChart(series=response, function=count())
+    visualization: time-chart
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      series: {}
+      stacking: normal
+      plotType: area
+      interpolation: step-after
+      connect-points: false
+      imputation: none
+      legendPosition: bottom
+    interactions: []
+  36570565-affa-55b1-96d9-fb67f6bcf3e5:
+    type: query
+    title: Identities scanned
+    description: Uses the Action filter. Sorted by success. Any value under Succeeded means a listed address signed in or acted as that account.
+    x: 0
+    y: 0
+    width: 12
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | #event_simpleName!=/^Network/
+      | identity:=coalesce([user.email, user.name, user.target.email, user.target.name, Vendor.properties.userPrincipalName, UserPrincipal, TargetUserName, UserName])
+      | identity=* identity!="-"
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([identity, collector, log_source], function=[count(as=Attempts), {disposition="Allowed" | count(as=Succeeded)}, {disposition="Blocked" | count(as="Failed or blocked")}, count(artex_ioa, distinct=true, as="ARTEX sources"), collect([artex_ioa, asset], limit=20), min(@timestamp, as=first_ts), max(@timestamp, as=last_ts)], limit=max)
+      | "First seen (UTC)":=formatTime("%F %T", field=first_ts) | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([first_ts, last_ts])
+      | sort([Succeeded, Attempts], order=[desc, desc], limit=1000)
+      | rename([[identity, "Identity"], [collector, "NG-SIEM collector"], [log_source, "Log source"], [artex_ioa, "Source IOAs"], [asset, "Application or host"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  b7332eac-12a4-508c-a550-d97bac412561:
+    type: query
+    title: Password spray from any address
+    description: Behavior-based, so it does not need the ARTEX list. Level 1 = 200 or more failures across 20 or more users in one clock hour. Level 2 = 20 or more failures across 5 or more users.
+    x: 0
+    y: 6
+    width: 6
+    height: 5
+    queryString: |-
+      case { event.category[0]="authentication"; #event.dataset=/sign-?in|logon|login/i; #event_simpleName=/^(UserLogonFailed|ActiveDirectoryAuthentication|SsoUserLogon)/ }
+      | case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | src:=coalesce([source.ip, client.ip, SourceEndpointAddressIP4, Vendor..SRC, fw_src])
+      | src=* | !cidr(src, subnet=["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","224.0.0.0/4","0.0.0.0/8"])
+      | identity:=coalesce([user.email, user.name, user.target.email, user.target.name, Vendor.properties.userPrincipalName, UserPrincipal, TargetUserName, UserName])
+      | identity=*
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | hour:=formatTime("%F %H:00", field=@timestamp)
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([src, hour], function=[{disposition="Blocked" | count(as=Failures)}, {disposition="Blocked" | count(identity, distinct=true, as="Users tried")}, {disposition="Allowed" | count(as=Successes)}, collect([identity, log_source], limit=20)], limit=max)
+      | case { Failures>=200 "Users tried">=20 | severity:="1 - Spray at published threshold"; Failures>=20 "Users tried">=5 | severity:="2 - Possible low-and-slow spray" }
+      | sort([severity, Failures], order=[asc, desc], limit=500)
+      | rename([[severity, "Pattern"], [src, "Source IP"], [hour, "Hour (UTC)"], [identity, "Identities"], [log_source, "Log sources"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  69268fa5-4e97-5b54-8f93-baaa18f5c8ea:
+    type: query
+    title: New accounts
+    description: ARTEX creates accounts in quick succession. Level 1 = known ARTEX name pattern. Level 2 = three or more in one minute.
+    x: 6
+    y: 6
+    width: 6
+    height: 5
+    queryString: |-
+      case { event.code=4720; windows.EventID=4720; #event_simpleName=UserAccountCreated; event.action=/^(add[- ]user|added-user-account|user\.lifecycle\.create|CreateUser|user-?created?)$/i }
+      | new_user:=coalesce([user.target.name, user.target.email, TargetUserName, UserName, user.name, "-"])
+      | actor:=coalesce([user.name, user.email, SubjectUserName, "-"]) | host:=coalesce([ComputerName, host.name, "-"])
+      | minute:=formatTime("%F %H:%M", field=@timestamp)
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([minute, log_source, actor], function=[count(new_user, distinct=true, as=Accounts), collect([new_user, host], limit=20)], limit=max)
+      | case { new_user=/artex|artx|qa_probe_/i | why:="1 - ARTEX naming pattern"; Accounts>=3 | why:="2 - Three or more accounts in one minute"; * | why:="3 - Single creation, for context" }
+      | sort([why, minute], order=[asc, desc], limit=500)
+      | rename([[why, "Why listed"], [minute, "Minute (UTC)"], [actor, "Created by"], [new_user, "New accounts"], [host, "Hosts"], [log_source, "Log source"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  cad77427-eb29-5a41-8a0d-5dbd4ce61675:
+    type: query
+    title: Detections that match CrowdStrike IOCs
+    description: Uses the Action filter. Set the lowest confidence to show with CrowdStrike confidence at the top. Threat actor and malware appear only when CrowdStrike has tagged the indicator.
+    x: 0
+    y: 0
+    width: 12
+    height: 7
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | src:=coalesce([source.ip, client.ip, SourceEndpointAddressIP4, Vendor..SRC, fw_src])
+      | src=* | !cidr(src, subnet=["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","224.0.0.0/4","0.0.0.0/8"])
+      | ioc:lookup(field=[src], type="ip_address", confidenceThreshold=?CS_Confidence, strict=true)
+      | labels:=rename("ioc[0].labels") | confidence:=rename("ioc[0].malicious_confidence")
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | case { labels=/(^|,)Actor\// | regex("(^|,)Actor/(?<actor>[^,]+)", field=labels); * | actor:="-" }
+      | case { labels=/(^|,)MalwareFamily\// | regex("(^|,)MalwareFamily/(?<malware>[^,]+)", field=labels); * | malware:="-" }
+      | case { labels=/(^|,)ThreatType\// | regex("(^|,)ThreatType/(?<threat>[^,]+)", field=labels); * | threat:="-" }
+      | case { labels=/(^|,)Vulnerability\// | regex("(^|,)Vulnerability/(?<cve>[^,]+)", field=labels); * | cve:="-" }
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | match(file="artex_iocs.csv", field=src, column=indicator, include=[ioc_source], strict=false)
+      | on_list:=coalesce([ioc_source, "No"])
+      | ipLocation(src) | country:=coalesce([src.country, "-"])
+      | published:=formatTime("%F", field="ioc[0].published_date") | updated:=formatTime("%F", field="ioc[0].last_updated")
+      | groupBy([src, asset, port, confidence, actor, malware, threat, cve, on_list, country, published, updated], function=[count(as=Events), {disposition="Allowed" | count(as=Allowed)}, {disposition="Blocked" | count(as=Blocked)}, collect([labels, log_source], limit=5), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | case { confidence="high" | r:=1; confidence="medium" | r:=2; confidence="low" | r:=3; * | r:=4 }
+      | sort([r, Events], order=[asc, desc], limit=1000) | drop([r])
+      | rename([[src, "Source IP"], [asset, "Destination"], [port, "Port"], [confidence, "Confidence"], [actor, "Threat actor"], [malware, "Malware"], [threat, "Threat type"], [cve, "Vulnerability"], [on_list, "On ARTEX list"], [country, "Country"], [published, "Published"], [updated, "Intel updated"], [labels, "All labels"], [log_source, "Log sources"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  a0de2992-c4e5-5f46-b79b-2a8722504f22:
+    type: query
+    title: Matched addresses by confidence
+    description: 'Uses the Action filter. '
+    x: 0
+    y: 7
+    width: 5
+    height: 5
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | src:=coalesce([source.ip, client.ip, SourceEndpointAddressIP4, Vendor..SRC, fw_src])
+      | src=* | !cidr(src, subnet=["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","224.0.0.0/4","0.0.0.0/8"])
+      | ioc:lookup(field=[src], type="ip_address", confidenceThreshold=?CS_Confidence, strict=true)
+      | labels:=rename("ioc[0].labels") | confidence:=rename("ioc[0].malicious_confidence")
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | groupBy([confidence], function=count(src, distinct=true, as=IPs))
+    visualization: pie-chart
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      innerRadius: 50
+      legendPosition: right
+      series:
+        high:
+          color: '#d62828'
+        medium:
+          color: '#f77f00'
+        low:
+          color: '#fcbf49'
+        unverified:
+          color: '#8a8f98'
+    interactions: []
+  6d53c710-a864-53bc-aceb-437b8d9f5a05:
+    type: query
+    title: Threat actors and malware
+    description: Uses the Action filter. Distinct source addresses per tag. Empty when no matched indicator carries an actor or malware tag.
+    x: 5
+    y: 7
+    width: 7
+    height: 5
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | src:=coalesce([source.ip, client.ip, SourceEndpointAddressIP4, Vendor..SRC, fw_src])
+      | src=* | !cidr(src, subnet=["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","224.0.0.0/4","0.0.0.0/8"])
+      | ioc:lookup(field=[src], type="ip_address", confidenceThreshold=?CS_Confidence, strict=true)
+      | labels:=rename("ioc[0].labels") | confidence:=rename("ioc[0].malicious_confidence")
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | labels=/(^|,)(Actor|MalwareFamily)\//
+      | regex("(^|,)(Actor|MalwareFamily)/(?<tag>[^,]+)", field=labels)
+      | groupBy([tag], function=count(src, distinct=true, as=IPs))
+      | sort(IPs, limit=20)
+    visualization: bar-chart
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      legend: false
+      barChartOrientation: horizontal
+      valuesOnBars: true
+    interactions: []
+  6c49c26f-60da-5391-8d3f-7db4284b1412:
+    type: query
+    title: ARTEX fingerprints in web requests
+    description: Uses the Action filter. Level 1 = ARTEX names, probe paths and markers. Level 2 = linked user agents and unsigned tokens. Level 3 = user agents that claim to be authorized testing; compare with your own test schedule.
+    x: 0
+    y: 0
+    width: 12
+    height: 5
+    queryString: |-
+      case { user_agent.original=*; Vendor.ClientRequestUserAgent=*; url.path=*; url.original=*; url.query=*; Vendor.ClientRequestPath=* }
+      | ua:=coalesce([user_agent.original, Vendor.ClientRequestUserAgent, "-"])
+      | path:=coalesce([url.original, Vendor.ClientRequestURI, url.path, Vendor.ClientRequestPath, "-"])
+      | request:=format("%s %s", field=[path, url.query])
+      | case {
+          ua=/(^|[^a-z])(artex|artx|scopeweaver|antifox|spa-api-recon)/i | fingerprint:="1 - ARTEX name in user agent";
+          request=/zzz[-_]nonexistent|notexist-xyz|notvalidb64!!/i | fingerprint:="1 - ARTEX placeholder probe";
+          request=/artex_write_probe|artx_persist_ok|artex_control_marker|artex[-_]probe[-_]|(cl1217|f1219a|z1219)\.jsp|artx_s5\.php|zzartx\d|\/zz\d{4,6}b?\/[a-z]\.(php|ps1)/i | fingerprint:="1 - ARTEX marker or web shell path";
+          ua=/^(norma\/\d|reconprobe\/|azure-toolkit\/)/i | fingerprint:="2 - User agent linked to ARTEX operators";
+          #event.dataset!=/gateway|proxy|swg|web-?filter|zia/i request=/eyJhbGciOiJub25l/ | fingerprint:="2 - Unsigned (alg none) token in request";
+          ua=/(^|[^a-z])authori[sz]ed[-_ \/]|security[-_ ]?(scan|assess|research|test|audit)|pen[-_ ]?test|red[-_ ]?team/i | fingerprint:="3 - User agent claims authorized testing";
+      }
+      | src:=coalesce([source.ip, client.ip, "-"])
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([fingerprint, src, ua, asset], function=[count(as=Events), {disposition="Allowed" | count(as=Allowed)}, {disposition="Blocked" | count(as=Blocked)}, collect([path, log_source], limit=10), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort([fingerprint, Events], order=[asc, desc], limit=500)
+      | rename([[fingerprint, "Fingerprint"], [src, "Source IP"], [ua, "User agent"], [asset, "Destination"], [path, "Paths"], [log_source, "Log sources"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  93830a2e-7cec-5a2b-9ef8-34743db50fd9:
+    type: query
+    title: Machine-speed scanning
+    description: Level 1 = 100 or more paths and 50 or more client errors in one minute. Level 2 = 3 or more user agents, 20 or more requests and 10 or more errors in one minute. Ordinary scanners also match.
+    x: 0
+    y: 5
+    width: 12
+    height: 5
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | src:=coalesce([source.ip, client.ip, SourceEndpointAddressIP4, Vendor..SRC, fw_src])
+      | src=* | !cidr(src, subnet=["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","224.0.0.0/4","0.0.0.0/8"])
+      | #event.dataset!=/gateway|proxy|swg|web-?filter|zia/i
+      | path:=coalesce([url.path, Vendor.ClientRequestPath, Vendor.ClientRequestURI, url.original])
+      | path=*
+      | ua:=coalesce([user_agent.original, Vendor.ClientRequestUserAgent, "-"])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | minute:=formatTime("%F %H:%M", field=@timestamp)
+      | groupBy([src, minute], function=[count(as=Requests), count(path, distinct=true, as="paths_n"), count(ua, distinct=true, as="ua_n"), {http_status=/^4/ | count(as=errors)}, collect([asset, ua], limit=5)], limit=max)
+      | case {
+          paths_n>=100 errors>=50 | pattern:="1 - Directory or API enumeration";
+          ua_n>=3 Requests>=20 errors>=10 | pattern:="2 - User-agent rotation with errors";
+      }
+      | groupBy([pattern, src], function=[count(as="Minutes active"), sum(Requests, as=Requests), max(paths_n, as="Most paths per minute"), max(ua_n, as="Most user agents per minute"), sum(errors, as="Client errors (4xx)"), collect([asset, ua], limit=5), max(minute, as=x)], limit=max)
+      | drop([x]) | sort([pattern, Requests], order=[asc, desc], limit=500)
+      | rename([[pattern, "Pattern"], [src, "Source IP"], [asset, "Destinations"], [ua, "User agents"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  b0a17c3c-fcdd-5d98-9164-d8d0297e05f5:
+    type: query
+    title: Probes for AI model gateways
+    description: Uses the Action filter. Requests for model API paths (LiteLLM, New API, Ollama, OpenAI-compatible). Expected if you publish such a service.
+    x: 0
+    y: 10
+    width: 12
+    height: 5
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | src:=coalesce([source.ip, client.ip, SourceEndpointAddressIP4, Vendor..SRC, fw_src])
+      | src=* | !cidr(src, subnet=["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","224.0.0.0/4","0.0.0.0/8"])
+      | #event.dataset!=/gateway|proxy|swg|web-?filter|zia/i
+      | path:=coalesce([url.path, Vendor.ClientRequestPath, Vendor.ClientRequestURI, url.original])
+      | path=/^(https?:\/\/[^\/]+)?\/(v1\/(chat\/completions|completions|models|messages|embeddings|responses)|api\/(tags|generate|channel|v1\/models)|v0\/management|litellm|llm\/|key\/generate|openai\/)/i
+      | ua:=coalesce([user_agent.original, Vendor.ClientRequestUserAgent, "-"])
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | groupBy([src, asset], function=[count(as=Events), {disposition="Allowed" | count(as=Allowed)}, {disposition="Blocked" | count(as=Blocked)}, collect([path, ua, http_status], limit=10), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort(Allowed, limit=500)
+      | rename([[src, "Source IP"], [asset, "Destination"], [path, "Paths"], [ua, "User agents"], [http_status, "HTTP status"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  1dcdf653-2449-56fe-9ab3-d52ae26cc0ef:
+    type: query
+    title: ARTEX files, commands and tasks
+    description: Your own research into ARTEX will show up here. Paths containing artex_iocs or artex-dashboard are ignored.
+    x: 0
+    y: 0
+    width: 12
+    height: 5
+    queryString: |-
+      #event_simpleName=/^(ProcessRollup2|SyntheticProcessRollup2|ScheduledTaskRegistered|.*FileWritten|NewExecutableRenamed|NewScriptWritten|UserAccountCreated)$/
+      | evidence:=format("%s %s %s %s", field=[ImageFileName, CommandLine, TargetFileName, TaskName])
+      | evidence!=/artex_iocs|artex-dashboard/i
+      | case {
+          evidence=/(^|[^a-z])(artex([-_. \\\/]|$)|artx(5v|[-_]s5|-agent|[\\\/])|zzartx\d|(cl1217|f1219a|z1219)\.jsp|artexprobe|artx_persist_ok|__artex-exec-drop|art18-|scopeweaver|antifox[-_])/i | finding:="1 - ARTEX file or command";
+          evidence=/[\\\/]zz\d{4,6}_?(probe|beacon|cfg|perm)|[\\\/]zz(9911|9977)|zzd(32|64)\.dll/i | finding:="1 - ARTEX zz-numbered artifact (SerDia style)";
+          evidence=/CEC15D9B-F4BB-446A-B6E1-C61E74B016A2|4C33CE3F-7722-4257-AF83-351A4911C159|Microsoft_UPDATES/i | finding:="1 - Fake update task used with ARTEX toolkits";
+          evidence=/(^|[^a-z])(bloodalchemy|adaptix(c2)?|vshell)([^a-z]|$)/i | finding:="1 - Malware named by FBI";
+          evidence=/[\\\/]pwn[-_a-z0-9]*\.aspx/i | finding:="2 - AntiFox web shell name";
+          evidence=/graphics-hook-filter64\.dll|graphics-hook_config\.bin/i | finding:="3 - BLOODALCHEMY file name (OBS uses similar)";
+          evidence=/[\\\/](chisel|vpnbridge|vpnserver)[-_.a-z0-9]*(\s|$|")/i | finding:="3 - Tunnel tool (Chisel or SoftEther)";
+      }
+      | who:=coalesce([UserName, user.name, "-"]) | host:=coalesce([ComputerName, aid, "-"])
+      | groupBy([finding, host, who, #event_simpleName], function=[count(as=Events), collect([evidence], limit=5), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort([finding, Events], order=[asc, desc], limit=500)
+      | rename([[finding, "Finding"], [host, "Host"], [who, "User"], ["#event_simpleName", "Event"], [evidence, "Evidence"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  b2ef2025-f6d8-5b1f-8c95-c9239bf327ed:
+    type: query
+    title: Files with a listed hash
+    description: SHA-256 hashes on the ARTEX list.
+    x: 0
+    y: 5
+    width: 6
+    height: 5
+    queryString: |-
+      SHA256HashData=*
+      | match(file="artex_iocs.csv", field=SHA256HashData, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true)
+      | host:=coalesce([ComputerName, aid, "-"]) | who:=coalesce([UserName, user.name, "-"]) | file:=coalesce([ImageFileName, TargetFileName, FileName, "-"])
+      | groupBy([host, SHA256HashData, ioc_context], function=[count(as=Events), collect([file, who, #event_simpleName], limit=5), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort(Events, limit=500)
+      | rename([[host, "Host"], [SHA256HashData, "SHA-256"], [ioc_context, "Context"], [file, "Files"], [who, "Users"], ["#event_simpleName", "Event types"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  654717f8-bbc2-5f00-8a53-c906b84a7c90:
+    type: query
+    title: Scripts written that could be web shells
+    description: Level 1 = written by the web server process itself.
+    x: 6
+    y: 5
+    width: 6
+    height: 5
+    queryString: |-
+      #event_simpleName=/^(WebScriptFileWritten|NewScriptWritten|.*FileWritten)$/
+      | file:=coalesce([TargetFileName, FileName]) | file=/\.(aspx|ashx|asmx|jspx?|php\d?|cfm)$/i
+      | writer:=coalesce([ContextBaseFileName, "-"]) | host:=coalesce([ComputerName, aid, "-"])
+      | case { writer=/^(w3wp|httpd|nginx|tomcat\d*|java|php(-cgi|-fpm)?|node)(\.exe)?$/i | risk:="1 - Written by the web server process"; * | risk:="2 - Written by another program" }
+      | groupBy([risk, host, writer, file], function=[count(as=Writes), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort([risk, "Last seen (UTC)"], order=[asc, desc], limit=500)
+      | rename([[risk, "Risk"], [host, "Host"], [writer, "Written by"], [file, "File"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  0b51591b-9ce2-50cb-bb67-bb77e3ca2371:
+    type: query
+    title: Callback, tunnel and LLM services
+    description: Legitimate services that ARTEX also uses. Normal on workstations running AI tools; unexpected on servers. Rarest first within each category.
+    x: 0
+    y: 10
+    width: 12
+    height: 5
+    queryString: |-
+      d:=coalesce([DomainName, dns.question.name, url.domain, destination.domain]) | d=*
+      | case {
+          d=/(^|\.)xcai\.pro$/i | category:="1 - ARTEX LLM reseller";
+          d=/^antifox\..*\.(nip|sslip)\.io$/i | category:="1 - ARTEX host name";
+          d=/(^|\.)(webhook\.site|interact\.sh|dnslog\.cn|oast\.(me|pro|live|site|online|fun)|ngrok(-free)?\.(io|app|dev)|burpcollaborator\.net)$/i | category:="2 - Callback or exfiltration service";
+          d=/^api\.db-ip\.com$/i | category:="3 - IP geolocation API used by ARTEX";
+          d=/^(api\.keenable\.ai|api\.anthropic\.com|api\.deepseek\.com|open\.bigmodel\.cn|api\.x\.ai)$/i | category:="4 - LLM API (check servers)";
+      }
+      | who:=coalesce([ComputerName, host.name, user.email, source.ip, "-"]) | program:=coalesce([ContextBaseFileName, process.name, "-"])
+      | groupBy([category, d, who], function=[count(as=Lookups), collect([program], limit=5), max(@timestamp, as=last_ts)], limit=max)
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort([category, Lookups], order=[asc, asc], limit=1000)
+      | rename([[category, "Category"], [d, "Domain"], [who, "Host or user"], [program, "Programs"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  9bfe178a-2e43-5966-9562-1ee5696d83c9:
+    type: query
+    title: All matching logs
+    description: Uses the Action filter. Newest first. Select a row to see every field.
+    x: 0
+    y: 0
+    width: 12
+    height: 12
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+          destination.ip=* | match(file="artex_iocs.csv", field=destination.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=destination.ip | direction:="Outbound";
+          alt_dst:=coalesce([server.ip, Vendor..DST, destination.address, dst_ip, dstip]) | match(file="artex_iocs.csv", field=alt_dst, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_dst | direction:="Outbound";
+          ConnectionDirection=0 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Outbound";
+          alt_domain:=coalesce([dns.question.name, DomainName, url.domain, destination.domain]) | match(file="artex_iocs.csv", field=alt_domain, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_domain | direction:="Outbound";
+          url.original=* | match(file="artex_iocs.csv", field=url.original, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=url.original | direction:="Outbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | asset:=coalesce([ComputerName, url.domain, Vendor.ClientRequestHost, Vendor.AppDomain, Vendor.properties.appDisplayName, destination.domain, destination.ip, Vendor..DST, server.address, destination.address, host.name, observer.name, #event.dataset, "(not recorded)"])
+      | port:=coalesce([destination.port, Vendor..DPT, LocalPort, server.port, "-"])
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | identity:=coalesce([user.email, user.name, user.target.email, user.target.name, Vendor.properties.userPrincipalName, UserPrincipal, TargetUserName, UserName])
+      | identity:=coalesce([identity, "-"])
+    visualization: list-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      columns:
+      - type: field
+        fieldName: '@timestamp'
+        format: datetime
+        width: 190
+      - type: field
+        fieldName: direction
+        format: text
+        width: 90
+      - type: field
+        fieldName: disposition
+        format: text
+        width: 90
+      - type: field
+        fieldName: artex_ioa
+        format: text
+        width: 150
+      - type: field
+        fieldName: asset
+        format: text
+        width: 200
+      - type: field
+        fieldName: identity
+        format: text
+        width: 180
+      - type: field
+        fieldName: log_source
+        format: text
+        width: 220
+      - type: field
+        fieldName: '@rawstring'
+        format: text
+        width: 900
+      newestAtBottom: false
+      showOnlyFirstLine: false
+    interactions: []
+  36acae28-6c7f-5570-bf9c-36f0695decf0:
+    type: query
+    title: Indicator list status
+    description: The OTX feed changes daily. Rebuild and upload the lookup when this says Refresh.
+    x: 0
+    y: 0
+    width: 5
+    height: 6
+    queryString: |-
+      readFile("artex_iocs.csv")
+      | case { ioc_valid_until=/^\d{4}-/ | u:=format("%sT00:00:00Z", field=ioc_valid_until) | parseTimestamp("yyyy-MM-dd'T'HH:mm:ssX", field=u, as=until); * }
+      | groupBy([ioc_source, ioc_type], function=[count(as=Indicators), max(until, as=until)], limit=max)
+      | case { until=* | age:=(now()-until)/86400000 | age>7 | Status:="Refresh: feed is over 7 days old"; until=* | Status:="Current"; * | Status:="Fixed list, no expiry" }
+      | case { until=* | "Valid until":=formatTime("%F", field=until); * | "Valid until":="-" }
+      | drop([until, age]) | sort(Indicators, limit=100) | rename([[ioc_source, "Listed by"], [ioc_type, "Type"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  a00cacc8-022e-520d-8e0a-609f05519fe9:
+    type: query
+    title: Collectors that saw ARTEX
+    description: 'Uses the Action filter. '
+    x: 5
+    y: 0
+    width: 7
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      // Keep only events that touch an address or domain on the ARTEX list
+      | case {
+          source.ip=* | match(file="artex_iocs.csv", field=source.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=source.ip | direction:="Inbound";
+          client.ip=* | match(file="artex_iocs.csv", field=client.ip, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=client.ip | direction:="Inbound";
+          alt_src:=coalesce([SourceEndpointAddressIP4, Vendor..SRC, fw_src, network.forwarded_ip, source.address, Vendor.callerIpAddress, src_ip, srcip]) | match(file="artex_iocs.csv", field=alt_src, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=alt_src | direction:="Inbound";
+          ConnectionDirection=1 RemoteAddressIP4=* | match(file="artex_iocs.csv", field=RemoteAddressIP4, column=indicator, include=[ioc_source, ioc_context, ioc_actor], ignoreCase=true) | artex_ioa:=RemoteAddressIP4 | direction:="Inbound";
+      }
+      | artex_ioa=?Attacker_IP
+      // Blocked or allowed? Read the action text first, then HTTP status, then the outcome
+      | action_text:=format("%s|%s|%s|%s|%s|%s|%s|%s|%s", field=[event.action, Vendor.SecurityAction, Vendor.action, Vendor.fw_action, Vendor.disposition, event.type[0], event.type[1], event.type[2], event.type[3]])
+      | http_status:=coalesce([http.response.status_code, Vendor.EdgeResponseStatus, Vendor.OriginResponseStatus])
+      | case {
+          action_text=/challenge[a-z]*(solved|bypassed)/i | disposition:="Allowed";
+          action_text=/(^|[^a-z])(block|den(y|ied)|drop|reject|reset|prevent|quarantin|blackhole|sinkhole|discard|(managed|js)?_?challenge)/i | disposition:="Blocked";
+          action_text=/(^|[^a-z])(allow|permit|accept|forward|pass(ed|thr|\||$)|bypass|built|skip)/i | disposition:="Allowed";
+          @rawstring=/\[[A-Z0-9_]+-[DR]-\d+\]/ #Vendor=ubiquiti | disposition:="Blocked";
+          @rawstring=/\[[A-Z0-9_]+-A-\d+\]/ #Vendor=ubiquiti | disposition:="Allowed";
+          http_status=/^(401|403|407|429|444|451)$/ | disposition:="Blocked";
+          http_status=/^[1-5]\d\d$/ | disposition:="Allowed";
+          #event_simpleName=/^Network(ReceiveAccept|Connect)/ | disposition:="Allowed";
+          #event_simpleName=/Fail/ | disposition:="Blocked";
+          #event.outcome=failure | disposition:="Blocked";
+          #event.outcome=success | disposition:="Allowed";
+          * | disposition:="Unknown";
+      }
+      | disposition=?Action
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([log_source, collector], function=[count(as=Events), {disposition="Allowed" | count(as=Allowed)}, {disposition="Blocked" | count(as=Blocked)}, count(artex_ioa, distinct=true, as="ARTEX sources")], limit=max)
+      | sort(Events, limit=200)
+      | rename([[log_source, "Log source"], [collector, "Collector"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
+  34cb1906-bcdc-570b-8471-d4f80cb1979a:
+    type: query
+    title: Log sources this dashboard can read
+    description: 0% means that source has no address field the dashboard recognizes, so it cannot match on source IP there. DNS and audit logs often show 0%.
+    x: 0
+    y: 6
+    width: 12
+    height: 6
+    queryString: |-
+      case { #Vendor=ubiquiti Vendor..SRC!=* | regex(" SRC=(?<fw_src>[0-9a-fA-F:.]+) ", field=@rawstring, strict=false); * }
+      | case { fw_src=* | has_src:=1; source.ip=* | has_src:=1; client.ip=* | has_src:=1; SourceEndpointAddressIP4=* | has_src:=1; Vendor..SRC=* | has_src:=1; * | has_src:=0 }
+      | ls_vendor:=coalesce([#Vendor, "-"]) | ls_type:=coalesce([#event.dataset, #event.module, #type, #repo, "-"]) | log_source:=format("%s / %s", field=[ls_vendor, ls_type])
+      | collector:=coalesce([@collect.host, @collect.name, "Cloud/API connector or sensor"])
+      | groupBy([log_source], function=[count(as=Events), sum(has_src, as=with_ip), max(@timestamp, as=last_ts)], limit=max)
+      | pct:=100*with_ip/Events | "Events with a source IP":=format("%.0f%%", field=pct) | drop([with_ip, pct])
+      | "Last seen (UTC)":=formatTime("%F %T", field=last_ts) | drop([last_ts])
+      | sort(Events, limit=200)
+      | rename([[log_source, "Log source"]])
+    visualization: table-view
+    start: 1d
+    end: now
+    isLive: false
+    options:
+      cell-overflow: wrap-text
+      configured-columns: *id002
+      row-numbers-enabled: false
+    interactions: []
