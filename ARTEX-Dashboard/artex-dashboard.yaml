@@ -179,7 +179,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   677902db-599d-5f80-bd24-67494ff5fd81:
     type: query
     title: ARTEX addresses seen
@@ -222,7 +221,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   fb557fae-e85c-57ee-964c-ced64ec0921f:
     type: query
     title: Allowed
@@ -265,7 +263,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   e88ce3b4-0b01-5bf5-8562-d09de06ae1fd:
     type: query
     title: Blocked
@@ -308,7 +305,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   5a706430-514a-5043-a093-56af29121b69:
     type: query
     title: Outbound to ARTEX
@@ -352,7 +348,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   d846898e-2da6-5d54-8982-c0e1e94df670:
     type: query
     title: Identities targeted
@@ -398,7 +393,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   ff70bbdc-1390-5563-80b4-fc774195284a:
     type: query
     title: Where ARTEX requests come from
@@ -449,7 +443,6 @@ widgets:
       minOpacity: 25
       maxOpacity: 85
       zLevel: 0
-    interactions: []
   4715b540-d17f-5a27-86ec-93e7120b0834:
     type: query
     title: Blocked or allowed
@@ -494,14 +487,13 @@ widgets:
     options:
       innerRadius: 50
       legendPosition: right
-      series: &id001
+      series:
         Allowed:
           color: '#d62828'
         Blocked:
           color: '#2a9d5c'
         Unknown:
           color: '#8a8f98'
-    interactions: []
   15582ecc-c416-5a21-a0d7-f43fd3cce217:
     type: query
     title: Inbound requests over time
@@ -544,7 +536,13 @@ widgets:
     end: now
     isLive: false
     options:
-      series: *id001
+      series:
+        Allowed:
+          color: '#d62828'
+        Blocked:
+          color: '#2a9d5c'
+        Unknown:
+          color: '#8a8f98'
       stacking: normal
       plotType: area
       interpolation: step-after
@@ -553,7 +551,6 @@ widgets:
       yAxisScale: linear
       showDataPoints: false
       legendPosition: bottom
-    interactions: []
   95642f3a-4e0d-595b-a3d1-cd90b3a7ccfc:
     type: query
     title: 'Source: ARTEX addresses'
@@ -606,9 +603,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: &id002 {}
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   2fcbd562-9b61-5ccb-8234-28589b604314:
     type: query
     title: 'Destination: assets being scanned'
@@ -659,9 +655,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   5620d578-6670-5b8d-a8db-9f156f616b15:
     type: query
     title: Source to destination
@@ -706,7 +701,6 @@ widgets:
     end: now
     isLive: false
     options: {}
-    interactions: []
   ff2063cf-620d-551f-9ea4-5b983a7143b1:
     type: query
     title: Top countries
@@ -754,7 +748,6 @@ widgets:
       legend: false
       barChartOrientation: horizontal
       valuesOnBars: true
-    interactions: []
   48d4006c-ff02-5b1f-bd46-4c7a25a17083:
     type: query
     title: Outbound responses to ARTEX addresses
@@ -828,9 +821,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   81d91274-932b-53ad-91ac-a6260bf0afe9:
     type: query
     title: Responses over time
@@ -901,7 +893,6 @@ widgets:
       connect-points: false
       imputation: none
       legendPosition: bottom
-    interactions: []
   36570565-affa-55b1-96d9-fb67f6bcf3e5:
     type: query
     title: Identities scanned
@@ -955,9 +946,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   b7332eac-12a4-508c-a550-d97bac412561:
     type: query
     title: Password spray from any address
@@ -1003,9 +993,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   69268fa5-4e97-5b54-8f93-baaa18f5c8ea:
     type: query
     title: New accounts
@@ -1031,9 +1020,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   cad77427-eb29-5a41-8a0d-5dbd4ce61675:
     type: query
     title: Detections that match CrowdStrike IOCs
@@ -1089,9 +1077,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   a0de2992-c4e5-5f46-b79b-2a8722504f22:
     type: query
     title: Matched addresses by confidence
@@ -1141,7 +1128,6 @@ widgets:
           color: '#fcbf49'
         unverified:
           color: '#8a8f98'
-    interactions: []
   6d53c710-a864-53bc-aceb-437b8d9f5a05:
     type: query
     title: Threat actors and malware
@@ -1186,7 +1172,6 @@ widgets:
       legend: false
       barChartOrientation: horizontal
       valuesOnBars: true
-    interactions: []
   6c49c26f-60da-5391-8d3f-7db4284b1412:
     type: query
     title: ARTEX fingerprints in web requests
@@ -1241,9 +1226,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   93830a2e-7cec-5a2b-9ef8-34743db50fd9:
     type: query
     title: Machine-speed scanning
@@ -1278,9 +1262,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   b0a17c3c-fcdd-5d98-9164-d8d0297e05f5:
     type: query
     title: Probes for AI model gateways
@@ -1327,9 +1310,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   1dcdf653-2449-56fe-9ab3-d52ae26cc0ef:
     type: query
     title: ARTEX files, commands and tasks
@@ -1362,9 +1344,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   b2ef2025-f6d8-5b1f-8c95-c9239bf327ed:
     type: query
     title: Files with a listed hash
@@ -1387,9 +1368,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   654717f8-bbc2-5f00-8a53-c906b84a7c90:
     type: query
     title: Scripts written that could be web shells
@@ -1413,9 +1393,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   0b51591b-9ce2-50cb-bb67-bb77e3ca2371:
     type: query
     title: Callback, tunnel and LLM services
@@ -1444,9 +1423,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   9bfe178a-2e43-5966-9562-1ee5696d83c9:
     type: query
     title: All matching logs
@@ -1534,7 +1512,6 @@ widgets:
         width: 900
       newestAtBottom: false
       showOnlyFirstLine: false
-    interactions: []
   36acae28-6c7f-5570-bf9c-36f0695decf0:
     type: query
     title: Indicator list status
@@ -1556,9 +1533,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   a00cacc8-022e-520d-8e0a-609f05519fe9:
     type: query
     title: Collectors that saw ARTEX
@@ -1606,9 +1582,8 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
   34cb1906-bcdc-570b-8471-d4f80cb1979a:
     type: query
     title: Log sources this dashboard can read
@@ -1633,6 +1608,5 @@ widgets:
     isLive: false
     options:
       cell-overflow: wrap-text
-      configured-columns: *id002
+      configured-columns: {}
       row-numbers-enabled: false
-    interactions: []
